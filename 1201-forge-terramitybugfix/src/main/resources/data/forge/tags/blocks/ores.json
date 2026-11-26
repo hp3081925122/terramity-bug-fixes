@@ -1,0 +1,23 @@
+{
+  "replace": false,
+  "values": [
+    "terramity:bedrock_black_matter_ore",
+    "terramity:cosmic_ore",
+    "terramity:daemonium_ore",
+    "terramity:decayed_black_matter_ore",
+    "terramity:deepslate_dimlite_ore",
+    "terramity:deepslate_iridescent_ore",
+    "terramity:deepslate_iridium_ore",
+    "terramity:deepslate_sapphire_ore",
+    "terramity:deepslate_topaz_ore",
+    "terramity:end_iridium_ore",
+    "terramity:end_onyx_ore",
+    "terramity:gaianite_cluster_ore",
+    "terramity:igneo_ruby_ore",
+    "terramity:nether_iridium_ore",
+    "terramity:nether_ruby_ore",
+    "terramity:profaned_ore",
+    "terramity:sapphire_ore",
+    "terramity:topaz_ore"
+  ]
+}

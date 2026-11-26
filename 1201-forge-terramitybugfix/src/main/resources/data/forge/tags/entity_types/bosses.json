@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "terramity:gob",
+    "terramity:super_sniffer",
+    "terramity:ultra_sniffer",
+    "terramity:trial_guardian",
+    "terramity:virtue",
+    "terramity:enchanter_merlin",
+    "terramity:sorceress_circe",
+    "terramity:gundalf"
+  ]
+}

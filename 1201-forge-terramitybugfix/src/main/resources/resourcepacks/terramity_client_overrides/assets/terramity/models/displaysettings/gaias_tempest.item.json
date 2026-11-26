@@ -1,0 +1,82 @@
+{
+  "credit": "Made with Blockbench",
+  "parent": "builtin/entity",
+  "texture_size": [
+    128,
+    128
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "translation": [
+        0,
+        -4.75,
+        -8
+      ]
+    },
+    "thirdperson_lefthand": {
+      "translation": [
+        0,
+        -4.75,
+        -8
+      ]
+    },
+    "firstperson_righthand": {
+      "translation": [
+        -0.25,
+        -2,
+        -8.75
+      ]
+    },
+    "firstperson_lefthand": {
+      "translation": [
+        -0.25,
+        -2,
+        -8.75
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        -1.5,
+        0
+      ]
+    },
+    "gui": {
+      "rotation": [
+        90,
+        -49.5,
+        90
+      ],
+      "translation": [
+        3,
+        -2.75,
+        0
+      ],
+      "scale": [
+        0.9,
+        0.9,
+        0.9
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "translation": [
+        0,
+        -4.75,
+        0
+      ],
+      "scale": [
+        1.24,
+        1.24,
+        1.24
+      ]
+    }
+  },
+  "textures": {
+    "particle": "terramity:item/gaias_tempest"
+  }
+}

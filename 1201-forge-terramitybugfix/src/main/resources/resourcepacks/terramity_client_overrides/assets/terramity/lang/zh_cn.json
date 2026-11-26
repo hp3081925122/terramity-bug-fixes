@@ -1,0 +1,21 @@
+{
+  "item.terramity.celestial_sixty": "天界六〇",
+  "item.terramity.six_shooter": "六发左轮",
+  "item.terramity.ocarina_of_power": "力量陶笛",
+  "key.categories.terramity": "泰拉秘境",
+  "gui.terramity.ocarina_of_power_ui.button_0": "演奏",
+  "gui.terramity.ocarina_of_power_ui.button_1": "乐谱 1",
+  "gui.terramity.ocarina_of_power_ui.button_2": "乐谱 2",
+  "gui.terramity.ocarina_of_power_ui.button_4": "停止",
+  "subtitles.buff_firey": "炽焰增益生效",
+  "subtitles.buff_ghostly": "幽灵增益生效",
+  "subtitles.buff_holy": "神圣增益生效",
+  "subtitles.buff_magic": "魔法增益生效",
+  "subtitles.buff_void": "虚空增益生效",
+  "subtitles.elegy_of_the_night": "夜之挽歌奏响",
+  "subtitles.potion_pop": "药水瓶开启",
+  "subtitles.prelude_to_battle": "战斗序曲奏响",
+  "subtitles.requiem_of_light": "光之安魂曲奏响",
+  "subtitles.song_of_amplitude": "振幅之歌奏响",
+  "subtitles.symphony_of_storms": "风暴交响曲奏响"
+}

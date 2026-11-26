@@ -1,0 +1,26 @@
+{
+  "replace": false,
+  "values": [
+    "terramity:amethyst_block",
+    "terramity:chthonic_crystal_block",
+    "terramity:conductite_block",
+    "terramity:cosmilite_block",
+    "terramity:daemonium_block",
+    "terramity:dimlite_block",
+    "terramity:exodium_block",
+    "terramity:hellspec_alloy_block",
+    "terramity:iridescent_shard_block",
+    "terramity:iridium_block",
+    "terramity:nyxium_block",
+    "terramity:onyx_block",
+    "terramity:prismatic_crystal_block",
+    "terramity:raw_cosmilite_block",
+    "terramity:reverium_block",
+    "terramity:ruby_block",
+    "terramity:sapphire_block",
+    "terramity:topaz_block",
+    "terramity:ventilation_block",
+    "terramity:virentium_alloy_block",
+    "terramity:void_alloy_block"
+  ]
+}
