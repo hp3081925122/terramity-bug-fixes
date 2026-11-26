@@ -1,0 +1,25 @@
+{
+  "startedUtc": "2026-11-26T14:03:22.378718+00:00",
+  "sha256": "d8bb8caf7d01f82399ba26de13318d038304cd85b708bb97374c1ad74987fe40",
+  "metadata": {
+    "changelog": "## 1.0.0\n\nInitial release of **Terramity Bug Fixes** for Minecraft **1.20.1 (Forge)** (`terramity >= 0.9.8`), built from a full-class audit of all **2,267** classes in Terramity plus community issue reports.\n\n- **Critical Crashes, Exploits & Save Corruption Fixes**:\n  - Migrated 40 Curios trinkets, `FlippedGravity`, and `EntityAttacking` from permanent base-value mutations to transient `AttributeModifier`s; disabled destructive login subtraction and added automatic save self-healing for corrupted max health, negative step height, and stuck gravity.\n  - Fixed `UniversalTranscendence` Creative privilege escalation, `DivineFlight` permanent creative flight, `MortalFlight` non-player NPE, `Hexed` offset NPE, and `Immunity` `ConcurrentModificationException`.\n  - Hardened 9 C2S network packets, fixed `Ammo Bag`/`Blood Contract`/`Ocarina of Power` missing-Inventory sync NPEs, added server-side `ItemTossEvent` container closing, and fixed startup concurrency races in `TerramityModGameRules` and `TerramityModCompostableItems`.\n  - Fixed `Gob` death handler deleting the killer player, `TimeObtain` infinite sheet duplication, `Fateful Coin` double `2.25x` damage, `Fragile Divinity` totem/immunity bypass, `Cardboard Pop-Up Fort` ladder dupe & container wiping, `Slot Machine` NBT wiping/permanent lock, and `Chronoseraph Clock` infinite time rewind.\n- **Server TPS & Client FPS Performance**:\n  - Fixed Chthonian Dungeon 2 FPS drop by caching `Chthonian Void` & `Moonstone Lamp` shaders via `RegisterShadersEvent` with same-block culling, caching 14 custom armor sets (43 parts), and short-circuiting all 6 HUD overlays before `RenderSystem.disableDepthTest()`.\n  - Replaced multi-million-block synchronous Boss scans (`Circe`/`Merlin`/`Trial Guardian`) with chunk-section palette scans, replaced Boss shockwave Brigadier command storms with native APIs, protected `SupernovaExplosion` & `Moondrill Cannon` (Bedrock protection), hardened `TerramityMod.workQueue`, cached all 12 enchantment checks, and capped projectile lifetime/work-queue flooding.\n- **Compatibility, Boss Reliability & Built-in TOP Client Override Pack**:\n  - Relaxed 43 strict-NBT gun/fairy reload checks (Create: Destroy compat), added modular tool mining support (Tinkers'/Tetra/Mekanism), added 159 missing block `MapColor`s, `cosmic_ore` loot table, restored vanilla `hoglin` drops, fixed 7 broken advancement chains, reclassified 18 non-mob skill entities to `MISC`, and clamped excessive tracking ranges across 81 entities.\n  - Bundled an always-enabled `Pack.Position.TOP` client override resource pack fixing 3 malformed JSONs (including Patchouli `credits.json`), 15 projectile models, missing particle textures, and swapped `zh_cn` gun names, plus converted hardcoded tooltips/messages/container titles to translatable keys.\n\n---\n\n## 版本 1.0.0\n\n**Terramity Bug Fixes（泰拉秘境 Bug 修复）** 面向 Minecraft **1.20.1（Forge）**（要求 `terramity >= 0.9.8`）的首个正式发布版本，基于对原模组全部 **2,267** 个顶层类的分批深度审计与社区问题核验构建。\n\n- **严重崩溃、提权漏洞与坏档修复**：\n  - 将 40 件 Curios 饰品及 `FlippedGravity`/`EntityAttacking` 改为标准瞬态 `AttributeModifier`，禁用登录扣属性脚本并自动自愈旧存档中损坏的最大生命值、负跨步高度与异常重力。\n  - 修复 `UniversalTranscendence` 创造模式提权、`DivineFlight` 永久创造飞行、`MortalFlight` 非玩家 NPE、`Hexed` 偏移查询 NPE 与 `Immunity` 并发修改异常（CME）。\n  - 加固 9 个 C2S 网络包权限校验，修复 `Ammo Bag`/`Blood Contract`/`Ocarina of Power` 缺键同步崩端，补齐服务端丢弃关闭便携界面，并修复 `TerramityModGameRules` 与 `TerramityModCompostableItems` 启动并发竞态。\n  - 修复 `Gob` 击杀误删玩家、`TimeObtain` 无限刷乐谱、`Fateful Coin` 双倍 `2.25×` 叠乘、`Fragile Divinity` 绕过图腾与免疫致死、`Cardboard Pop-Up Fort` 刷梯子与吞箱子、`Slot Machine` 吞 NBT/永锁及 `Chronoseraph Clock` 永久倒拨时间。\n- **服务端 TPS 与客户端 FPS 性能优化**：\n  - 通过 `RegisterShadersEvent` 缓存 `Chthonian Void` 与 `Moonstone Lamp` 着色器并启用同类邻面剔除，缓存 14 套（43 部件）盔甲模型，并为全部 6 个 HUD 覆盖层添加前置短路，根治冥渊地牢 2 FPS 暴跌。\n  - 将 `Circe`/`Merlin`/`Trial Guardian` 百万格同步扫描替换为区块段调色板扫描，将 5 种 Boss 冲击波命令风暴替换为原生粒子/方块实体 API，保护 `SupernovaExplosion` 与 `Moondrill Cannon`（防挖穿基岩），加固 `TerramityMod.workQueue`，缓存全部 12 种附魔判定，并消除弹射物队列泛滥与永久存活泄漏。\n- **兼容、Boss 健壮性与顶层内置客户端覆写包**：\n  - 放宽 43 处枪械/仙灵瓶严格 NBT 装弹判定（兼容 Create: Destroy 等模组），扩展高阶矿与月光石灯挖掘兼容匠魂/Tetra/Mekanism，补齐 159 个方块 `MapColor`、`cosmic_ore` 战利品表、还原原版 `hoglin` 掉落并修复 7 条断链进度；修正 18 个技能实体分类与 81 种实体追踪半径。\n  - 内置始终启用的 `Pack.Position.TOP` 客户端覆盖资源包，修复 3 个损坏 JSON（含 Patchouli `credits.json`）、15 个弹射物模型、缺失粒子贴图与简中两把枪名称颠倒，并将硬编码英文 Tooltip、提示与容器名全部改为可翻译键。",
+    "changelogType": "markdown",
+    "displayName": "1.20.1-Forge-Terramity Bug Fixes-1.0.0",
+    "gameVersions": [
+      9990,
+      7498,
+      8326,
+      9638,
+      9639
+    ],
+    "releaseType": "release",
+    "relations": {
+      "projects": [
+        {
+          "slug": "terramity",
+          "type": "requiredDependency"
+        }
+      ]
+    }
+  }
+}
