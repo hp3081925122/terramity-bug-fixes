@@ -1,0 +1,25 @@
+{
+  "startedUtc": "2026-11-27T16:11:13.236091+00:00",
+  "sha256": "0bbe8fb953e30e25c0c52a4990cbe1189aa73027464b17ead774d5683176d0c3",
+  "metadata": {
+    "changelog": "## 1.0.1\n\n- **Optional Patchouli Guidebook Recipe Guard (MCR-59)**:\n  - Added a `forge:mod_loaded` (`patchouli`) condition to `data/terramity/recipes/terramity_guidebook_recipe.json`, eliminating `Parsing error loading recipe` log spam when playing Terramity without optional Patchouli installed while preserving the guidebook recipe identically when Patchouli is present.\n\n---\n\n## 版本 1.0.1\n\n- **可选联动模组 Patchouli 指南书配方条件补齐（MCR-59）**：\n  - 为 `data/terramity/recipes/terramity_guidebook_recipe.json` 补充 `forge:mod_loaded`（`patchouli`）加载条件，消除未安装可选模组 Patchouli 时启动与重载数据包刷屏 `Parsing error loading recipe` 报错的问题；安装 Patchouli 时指南书配方行为与原模组完全一致。",
+    "changelogType": "markdown",
+    "displayName": "1.20.1-Forge-Terramity Bug Fixes-1.0.1",
+    "gameVersions": [
+      9990,
+      7498,
+      8326,
+      9638,
+      9639
+    ],
+    "releaseType": "release",
+    "relations": {
+      "projects": [
+        {
+          "slug": "terramity",
+          "type": "requiredDependency"
+        }
+      ]
+    }
+  }
+}

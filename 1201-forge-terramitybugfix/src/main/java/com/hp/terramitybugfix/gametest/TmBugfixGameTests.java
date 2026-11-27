@@ -391,6 +391,15 @@ public final class TmBugfixGameTests {
             helper.fail("Broken Terramity fairy/ocarina advancement chain not repaired");
             return;
         }
+        boolean patchouliLoaded = net.minecraftforge.fml.ModList.get().isLoaded("patchouli");
+        boolean guidebookRecipeLoaded = helper.getLevel().getRecipeManager()
+                .byKey(new ResourceLocation("terramity", "terramity_guidebook_recipe"))
+                .isPresent();
+        if (patchouliLoaded != guidebookRecipeLoaded) {
+            helper.fail("terramity:terramity_guidebook_recipe conditional load mismatch: patchouliLoaded="
+                    + patchouliLoaded + ", guidebookRecipeLoaded=" + guidebookRecipeLoaded);
+            return;
+        }
         helper.succeed();
     }
 

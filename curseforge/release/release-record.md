@@ -19,3 +19,9 @@
 
 ### 依赖与产物核验
 - **1.20.1 Forge**：`minecraft [1.20.1,)`、`forge [47,)`、`terramity [0.9.8,)`；CF 关联必填依赖 `terramity`；JAR 已核验包含完整 `terramitybugfix.refmap.json` 与 `resourcepacks/terramity_client_overrides/pack.mcmeta`。
+
+## v1.0.1（2026-11-28）
+
+| 目标版本 | 加载器 | 显示名称 | File ID | 状态 | SHA-256 | 文件链接 |
+|---|---|---|---|---|---|---|
+| `1.20.1` (Java 17, Client+Server) | Forge | `1.20.1-Forge-Terramity Bug Fixes-1.0.1` | `9849655` | API 已接收（HTTP 200，待审核） | `0bbe8fb953e30e25c0c52a4990cbe1189aa73027464b17ead774d5683176d0c3` | <https://www.curseforge.com/minecraft/mc-mods/terramity-bug-fixes/files/9849655> |
