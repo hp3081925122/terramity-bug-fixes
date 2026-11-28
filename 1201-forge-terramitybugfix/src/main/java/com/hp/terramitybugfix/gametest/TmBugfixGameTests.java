@@ -23,6 +23,7 @@ import net.mcreator.terramity.init.TerramityModGameRules;
 import net.mcreator.terramity.init.TerramityModItems;
 import net.mcreator.terramity.procedures.AmmoDisplayStringProcedure;
 import net.mcreator.terramity.procedures.AntiGravityBeltBaubleIsUnequippedProcedure;
+import net.mcreator.terramity.procedures.ConjurorHatReductionProcedure;
 import net.mcreator.terramity.procedures.CuriosBugFixProcedure;
 import net.mcreator.terramity.procedures.HoneyNecklaceBaubleIsEquippedProcedure;
 import net.mcreator.terramity.procedures.IsSurvivalProcedure;
@@ -43,8 +44,11 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -65,6 +69,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.event.RegisterGameTestsEvent;
 import net.minecraftforge.event.entity.EntityStruckByLightningEvent;
+import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -926,6 +931,88 @@ public final class TmBugfixGameTests {
             zombie.discard();
             fairy.discard();
             bullet.discard();
+        }
+        helper.succeed();
+    }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void mcr60ExplosionImmunityAndConjurorHat(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos absPos = helper.absolutePos(new BlockPos(3, 2, 3));
+        Player player = helper.makeMockPlayer();
+        Zombie bomber = EntityType.ZOMBIE.create(level);
+        var guardian = TerramityModEntities.TRIAL_GUARDIAN.get().create(level);
+        var blackHole = TerramityModEntities.BLACK_HOLE.get().create(level);
+        if (bomber == null || guardian == null || blackHole == null) {
+            helper.fail("Failed to create MCR-60 test entities");
+            return;
+        }
+        try {
+            bomber.moveTo(absPos.getX() + 0.5, absPos.getY(), absPos.getZ() + 0.5);
+            guardian.moveTo(absPos.getX() + 1.5, absPos.getY(), absPos.getZ() + 0.5);
+            blackHole.moveTo(absPos.getX() + 2.5, absPos.getY(), absPos.getZ() + 0.5);
+            level.addFreshEntity(bomber);
+            level.addFreshEntity(guardian);
+            level.addFreshEntity(blackHole);
+
+            // 使用非玩家直接实体 + 归属者构造 PLAYER_EXPLOSION（模拟苦力怕/点燃 TNT），避免命中黑洞的 instanceof Player 短路
+            DamageSource playerExplosion = level.damageSources().explosion(bomber, player);
+            if (!playerExplosion.is(DamageTypes.PLAYER_EXPLOSION) || playerExplosion.is(DamageTypes.EXPLOSION)) {
+                helper.fail("Expected PLAYER_EXPLOSION damage source, got " + playerExplosion.getMsgId());
+                return;
+            }
+
+            // 1. 验证 TrialGuardianEntity 免疫 PLAYER_EXPLOSION 且 genericKill 仍生效
+            float guardianHp = guardian.getHealth();
+            if (guardian.hurt(playerExplosion, 10.0F) || Math.abs(guardian.getHealth() - guardianHp) > 1.0e-4F) {
+                helper.fail("TrialGuardianEntity was hurt by PLAYER_EXPLOSION: hp " + guardianHp + " -> " + guardian.getHealth());
+                return;
+            }
+            float guardianKillDmg = Math.min(5.0F, Math.max(0.5F, guardianHp * 0.25F));
+            if (!guardian.hurt(level.damageSources().genericKill(), guardianKillDmg) || guardian.getHealth() >= guardianHp) {
+                helper.fail("TrialGuardianEntity blocked genericKill damage: hp=" + guardian.getHealth());
+                return;
+            }
+
+            // 2. 验证 BlackHoleEntity 免疫 PLAYER_EXPLOSION 且 genericKill 仍生效
+            float blackHoleHp = blackHole.getHealth();
+            if (blackHole.hurt(playerExplosion, 10.0F) || Math.abs(blackHole.getHealth() - blackHoleHp) > 1.0e-4F) {
+                helper.fail("BlackHoleEntity was hurt by PLAYER_EXPLOSION: hp " + blackHoleHp + " -> " + blackHole.getHealth());
+                return;
+            }
+            float blackHoleKillDmg = Math.min(5.0F, Math.max(0.5F, blackHoleHp * 0.25F));
+            if (!blackHole.hurt(level.damageSources().genericKill(), blackHoleKillDmg) || blackHole.getHealth() >= blackHoleHp) {
+                helper.fail("BlackHoleEntity blocked genericKill damage: hp=" + blackHole.getHealth());
+                return;
+            }
+
+            // 3. 验证 ConjurorHatReductionProcedure 佩戴魔术师礼帽时对 PLAYER_EXPLOSION 与 EXPLOSION 均生效（20% 减伤）
+            player.setItemSlot(EquipmentSlot.HEAD, new ItemStack(TerramityModItems.CONJUROR_HELMET.get()));
+            LivingHurtEvent playerExpEvent = new LivingHurtEvent(player, playerExplosion, 10.0F);
+            ConjurorHatReductionProcedure.onEntityAttacked(playerExpEvent);
+            if (Math.abs(playerExpEvent.getAmount() - 8.0F) > 1.0e-3F) {
+                helper.fail("ConjurorHatReductionProcedure failed to reduce PLAYER_EXPLOSION by 20%: got " + playerExpEvent.getAmount());
+                return;
+            }
+
+            DamageSource rawExplosion = level.damageSources().explosion(null, null);
+            LivingHurtEvent rawExpEvent = new LivingHurtEvent(player, rawExplosion, 10.0F);
+            ConjurorHatReductionProcedure.onEntityAttacked(rawExpEvent);
+            if (Math.abs(rawExpEvent.getAmount() - 8.0F) > 1.0e-3F) {
+                helper.fail("ConjurorHatReductionProcedure EXPLOSION reduction mismatch: got " + rawExpEvent.getAmount());
+                return;
+            }
+
+            LivingHurtEvent unrelatedEvent = new LivingHurtEvent(player, level.damageSources().cactus(), 10.0F);
+            ConjurorHatReductionProcedure.onEntityAttacked(unrelatedEvent);
+            if (Math.abs(unrelatedEvent.getAmount() - 10.0F) > 1.0e-3F) {
+                helper.fail("ConjurorHatReductionProcedure unexpectedly modified non-explosion damage: got " + unrelatedEvent.getAmount());
+                return;
+            }
+        } finally {
+            bomber.discard();
+            guardian.discard();
+            blackHole.discard();
         }
         helper.succeed();
     }
