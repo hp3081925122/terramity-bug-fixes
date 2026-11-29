@@ -125,6 +125,7 @@
     "LifestealFixMixin",
     "LivingEntityEffectRefreshMixin",
     "MalwareOptimizeMixin",
+    "MenuMoveItemStackToFixMixin",
     "MerlinDeathSoftlockFixMixin",
     "MeteorHitFixMixin",
     "MicroBlackHoleTickFixMixin",
@@ -238,7 +239,8 @@
     "WizardsDespawnFixMixin",
     "WizardsSafeSpawnProtectionMixin",
     "WrenchAndLanceHurtEnemyFixMixin",
-    "XpRemedyFixMixin"
+    "XpRemedyFixMixin",
+    "ZeroDestroySpeedItemFixMixin"
   ],
   "client": [
     "client.AmmoDisplayOverlayOptimizeMixin",

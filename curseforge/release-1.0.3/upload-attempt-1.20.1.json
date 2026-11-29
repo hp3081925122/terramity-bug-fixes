@@ -1,0 +1,25 @@
+{
+  "startedUtc": "2026-11-29T06:01:20.132234+00:00",
+  "sha256": "048b4b4762a8f0d86f00d02f4ecf33e0f8aab2f2a934ce5be4396ffc1e624861",
+  "metadata": {
+    "changelog": "## 1.0.3\n\n- **Container Shift-Click Merge Validation Fix (MCR-61)**:\n  - Fixed `AmmoBagUIMenu`, `CardboardBoxStorageMenu`, and `OcarinaOfPowerUIMenu` passing the target slot's existing stack instead of the incoming stack to `Slot#mayPlace` during `moveItemStackTo` stack merging.\n- **Zero Block-Breaking Speed Fix for 17 Items (MCR-62)**:\n  - Fixed `BombFlowerItemItem`, `ThrowingBombItem`, and 15 projectile/ammo items returning `0.0F` from `getDestroySpeed` (which prevented players from breaking any non-instant block while holding them), restoring vanilla's default `1.0F`.\n\n---\n\n## 版本 1.0.3\n\n- **容器 Shift 堆叠合并槽位校验修复（MCR-61）**：\n  - 修复 `AmmoBagUIMenu`、`CardboardBoxStorageMenu` 与 `OcarinaOfPowerUIMenu` 在 `moveItemStackTo` 堆叠合并分支中误将目标槽内已有物品栈（而非待移入物品栈）传给 `Slot#mayPlace` 的模板缺陷。\n- **17 件物品手持无法挖掘方块修复（MCR-62）**：\n  - 修复 `BombFlowerItemItem`、`ThrowingBombItem` 及 15 种弹药/投射物物品覆写 `getDestroySpeed` 返回 `0.0F` 导致玩家手持时无法挖碎任何非瞬破方块的问题，恢复原版默认 `1.0F`。",
+    "changelogType": "markdown",
+    "displayName": "1.20.1-Forge-Terramity Bug Fixes-1.0.3",
+    "gameVersions": [
+      9990,
+      7498,
+      8326,
+      9638,
+      9639
+    ],
+    "releaseType": "release",
+    "relations": {
+      "projects": [
+        {
+          "slug": "terramity",
+          "type": "requiredDependency"
+        }
+      ]
+    }
+  }
+}

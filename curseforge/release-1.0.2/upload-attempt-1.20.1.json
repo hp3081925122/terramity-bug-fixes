@@ -1,0 +1,25 @@
+{
+  "startedUtc": "2026-11-28T13:04:21.066955+00:00",
+  "sha256": "dab91d879fc83bf12040a53674035c27278db0712ff16f9df42aa2650bb9db15",
+  "metadata": {
+    "changelog": "## 1.0.2\n\n- **Explosion Immunity & Conjuror Helmet Tag Fix (MCR-60)**:\n  - Fixed 16 explosion-immune entities (`AntimatterBomb`, `AntimatterSupernova`, `Apparition`, `BlackHoleBomb`, `BlackHole`, `CrystalHeartRing`, `GaiasGraceRing`, `GuidedEnergyBlastProjectile`, `HolyBeam`, `MacroBlackHoleBomb`, `MicroBlackHole`, `ShadowflameRing`, `SpiritBomb`, `TGHand`, `TrialGuardian`, `UnholyBeam`) whose `hurt()` checked only `DamageTypes.EXPLOSION`, allowing `DamageTypes.PLAYER_EXPLOSION` (Creepers, TNT, End Crystals, and entity-attributed explosions) to bypass immunity.\n  - Fixed `ConjurorHatReductionProcedure` checking only `DamageTypes.EXPLOSION`, restoring the Conjuror Helmet's 20% explosion damage reduction against Creepers, TNT, and all entity-attributed explosions via `DamageTypeTags.IS_EXPLOSION` (while always preserving `DamageTypeTags.BYPASSES_INVULNERABILITY` on entity immunities).\n\n---\n\n## 版本 1.0.2\n\n- **16 种实体爆炸免疫与魔术师礼帽减伤漏判 `PLAYER_EXPLOSION` 修复（MCR-60）**：\n  - 修复 16 种爆炸免疫实体（含试炼守卫、试炼之手、黑洞/微黑洞/黑洞炸弹、反物质炸弹/超新星、光环、圣光/暗影光束、幻影等）在 `hurt()` 中仅判定 `DamageTypes.EXPLOSION`、被 1.20.1 `DamageTypes.PLAYER_EXPLOSION`（苦力怕/TNT/末影水晶等实体归属爆炸）击穿免疫的问题。\n  - 修复 `ConjurorHatReductionProcedure` 仅判定 `DamageTypes.EXPLOSION` 的缺陷，升级为 `DamageTypeTags.IS_EXPLOSION` 使魔术师礼帽 20% 爆炸减伤对苦力怕与 TNT 等实体归属爆炸同样生效（实体免疫同时放行 `DamageTypeTags.BYPASSES_INVULNERABILITY`）。",
+    "changelogType": "markdown",
+    "displayName": "1.20.1-Forge-Terramity Bug Fixes-1.0.2",
+    "gameVersions": [
+      9990,
+      7498,
+      8326,
+      9638,
+      9639
+    ],
+    "releaseType": "release",
+    "relations": {
+      "projects": [
+        {
+          "slug": "terramity",
+          "type": "requiredDependency"
+        }
+      ]
+    }
+  }
+}

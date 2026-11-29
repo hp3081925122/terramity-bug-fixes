@@ -1016,4 +1016,172 @@ public final class TmBugfixGameTests {
         }
         helper.succeed();
     }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void mcr61MenuMoveItemStackToAndMcr62DestroySpeed(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos absPos = helper.absolutePos(new BlockPos(3, 2, 3));
+        Player player = helper.makeMockPlayer();
+
+        // 1. MCR-61：验证全部 3 个含 moveItemStackTo 模板缺陷的容器菜单已修正第 0 处 mayPlace 参数为 incomingStack
+        if (!verifyMcr61Menu(helper, new net.mcreator.terramity.world.inventory.AmmoBagUIMenu(0, player.getInventory(), null), 9, player, "AmmoBagUIMenu")) {
+            return;
+        }
+        if (!verifyMcr61Menu(helper, new net.mcreator.terramity.world.inventory.CardboardBoxStorageMenu(0, player.getInventory(), null), 18, player, "CardboardBoxStorageMenu")) {
+            return;
+        }
+        if (!verifyMcr61Menu(helper, new net.mcreator.terramity.world.inventory.OcarinaOfPowerUIMenu(0, player.getInventory(), null), 4, player, "OcarinaOfPowerUIMenu")) {
+            return;
+        }
+
+        // 同时验证 AmmoBagUIMenu 原生弹药槽允许 Shift 合并合法弹药且拒绝非法物品
+        player.getInventory().clearContent();
+        var ammoMenu = new net.mcreator.terramity.world.inventory.AmmoBagUIMenu(0, player.getInventory(), null);
+        ammoMenu.slots.get(0).set(new ItemStack(TerramityModItems.GOLD_ROUND.get(), 1));
+        ammoMenu.slots.get(9).set(new ItemStack(TerramityModItems.GOLD_ROUND.get(), 2));
+        ammoMenu.quickMoveStack(player, 9);
+        if (ammoMenu.slots.get(0).getItem().getCount() != 3 || !ammoMenu.slots.get(9).getItem().isEmpty()) {
+            helper.fail("AmmoBagUIMenu native ammo shift-merge failed: slot0=" + ammoMenu.slots.get(0).getItem().getCount());
+            return;
+        }
+        ammoMenu.slots.get(10).set(new ItemStack(Items.DIRT, 1));
+        ammoMenu.quickMoveStack(player, 10);
+        for (int s = 0; s < 9; s++) {
+            if (ammoMenu.slots.get(s).getItem().is(Items.DIRT)) {
+                helper.fail("AmmoBagUIMenu wrongly accepted non-ammo DIRT into slot " + s);
+                return;
+            }
+        }
+
+        // 2. MCR-62：验证全部 17 个原返回 0.0F 的投掷物与弹射物物品已恢复默认挖掘速度 1.0F
+        net.minecraft.world.item.Item[] zeroSpeedItems = new net.minecraft.world.item.Item[]{
+                TerramityModItems.BOMB_FLOWER_ITEM.get(),
+                TerramityModItems.THROWING_BOMB.get(),
+                TerramityModItems.ANTI_GRAVITY_ROUND_PROJECTILE.get(),
+                TerramityModItems.ANTIMATTER_ROUND_PROJECTILE.get(),
+                TerramityModItems.COPPER_ROUND_PROJECTILE.get(),
+                TerramityModItems.DAEMONIUM_SHOTSHELL_PROJECTILE.get(),
+                TerramityModItems.DIMLITE_ROUND_PROJECTILE.get(),
+                TerramityModItems.ENDERSWAP_PROJECTILE.get(),
+                TerramityModItems.FIREBALL_PROJECTILE.get(),
+                TerramityModItems.FLARE_GUN_PROJECTILE.get(),
+                TerramityModItems.GOLD_ROUND_PROJECTILE.get(),
+                TerramityModItems.GUNKSHOT_PROJECTILE.get(),
+                TerramityModItems.HOLY_ROUND_PROJECTILE.get(),
+                TerramityModItems.ONYX_BLAST_PROJECTILE.get(),
+                TerramityModItems.SHADOWFLAME_BULLET.get(),
+                TerramityModItems.SOULSHOT_PROJECTILE.get(),
+                TerramityModItems.SUPPRESSED_GOLD_ROUND.get()
+        };
+        var dirtState = Blocks.DIRT.defaultBlockState();
+        var stoneState = Blocks.STONE.defaultBlockState();
+        for (net.minecraft.world.item.Item item : zeroSpeedItems) {
+            ItemStack stack = new ItemStack(item);
+            float dirtSpeed = item.getDestroySpeed(stack, dirtState);
+            float stoneSpeed = item.getDestroySpeed(stack, stoneState);
+            if (Math.abs(dirtSpeed - 1.0F) > 1.0e-6F || Math.abs(stoneSpeed - 1.0F) > 1.0e-6F) {
+                helper.fail("MCR-62 getDestroySpeed not 1.0F for " + item.getClass().getSimpleName()
+                        + ": dirt=" + dirtSpeed + ", stone=" + stoneSpeed);
+                return;
+            }
+        }
+        // 验证玩家实际手持 BombFlowerItemItem 与 ThrowingBombItem 挖掘泥土时破坏进度大于 0
+        for (net.minecraft.world.item.Item held : new net.minecraft.world.item.Item[]{
+                TerramityModItems.BOMB_FLOWER_ITEM.get(),
+                TerramityModItems.THROWING_BOMB.get()
+        }) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(held));
+            float digSpeed = player.getDigSpeed(dirtState, absPos);
+            float progress = dirtState.getDestroyProgress(player, level, absPos);
+            if (digSpeed <= 0.0F || progress <= 0.0F) {
+                helper.fail("MCR-62 player cannot mine dirt holding " + held.getClass().getSimpleName()
+                        + ": digSpeed=" + digSpeed + ", progress=" + progress);
+                return;
+            }
+        }
+        helper.succeed();
+    }
+
+    private static boolean verifyMcr61Menu(
+            GameTestHelper helper,
+            net.minecraft.world.inventory.AbstractContainerMenu menu,
+            int containerSlotCount,
+            Player player,
+            String menuName
+    ) {
+        player.getInventory().clearContent();
+
+        // 场景 A：slot0 仅接受 incomingStack（拒绝 existingStack），修复后应合并至 slot0 而非落入空槽 slot1
+        net.minecraft.world.SimpleContainer backingA = new net.minecraft.world.SimpleContainer(2);
+        ItemStack existingA = new ItemStack(Items.COBBLESTONE, 1);
+        ItemStack incomingA = new ItemStack(Items.COBBLESTONE, 2);
+        backingA.setItem(0, existingA);
+        boolean[] sawEmptyInSlot1A = new boolean[]{false};
+        boolean[] sawExistingInSlot0A = new boolean[]{false};
+
+        menu.slots.set(0, new net.minecraft.world.inventory.Slot(backingA, 0, 0, 0) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                if (stack == existingA) {
+                    sawExistingInSlot0A[0] = true;
+                }
+                return stack == incomingA;
+            }
+        });
+        menu.slots.set(1, new net.minecraft.world.inventory.Slot(backingA, 1, 0, 0) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                if (stack.isEmpty()) {
+                    sawEmptyInSlot1A[0] = true;
+                }
+                return true;
+            }
+        });
+        menu.slots.get(containerSlotCount).set(incomingA);
+        menu.quickMoveStack(player, containerSlotCount);
+
+        if (sawExistingInSlot0A[0] || sawEmptyInSlot1A[0]
+                || backingA.getItem(0).getCount() != 3 || !backingA.getItem(1).isEmpty()) {
+            helper.fail("MCR-61 positive merge failed for " + menuName
+                    + ": sawExisting=" + sawExistingInSlot0A[0]
+                    + ", sawEmpty=" + sawEmptyInSlot1A[0]
+                    + ", slot0=" + backingA.getItem(0).getCount()
+                    + ", slot1=" + backingA.getItem(1).getCount());
+            return false;
+        }
+
+        // 场景 B：slot0 仅接受 existingStack（拒绝 incomingStack），且空槽 slot1 拒绝入槽；修复后不得误合并且空槽不得收到 EMPTY
+        player.getInventory().clearContent();
+        net.minecraft.world.SimpleContainer backingB = new net.minecraft.world.SimpleContainer(2);
+        ItemStack existingB = new ItemStack(Items.COBBLESTONE, 1);
+        ItemStack incomingB = new ItemStack(Items.COBBLESTONE, 2);
+        backingB.setItem(0, existingB);
+        boolean[] sawEmptyInSlot1B = new boolean[]{false};
+
+        menu.slots.set(0, new net.minecraft.world.inventory.Slot(backingB, 0, 0, 0) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return stack == existingB;
+            }
+        });
+        menu.slots.set(1, new net.minecraft.world.inventory.Slot(backingB, 1, 0, 0) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                if (stack.isEmpty()) {
+                    sawEmptyInSlot1B[0] = true;
+                }
+                return false;
+            }
+        });
+        menu.slots.get(containerSlotCount).set(incomingB);
+        menu.quickMoveStack(player, containerSlotCount);
+
+        if (sawEmptyInSlot1B[0] || backingB.getItem(0).getCount() != 1) {
+            helper.fail("MCR-61 negative guard failed for " + menuName
+                    + ": sawEmpty=" + sawEmptyInSlot1B[0]
+                    + ", slot0=" + backingB.getItem(0).getCount());
+            return false;
+        }
+        return true;
+    }
 }
