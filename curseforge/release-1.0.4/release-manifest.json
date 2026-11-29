@@ -1,0 +1,30 @@
+{
+  "files": [
+    {
+      "minecraft": "1.20.1",
+      "artifact": "E:\\模组\\发cf的模组\\AAA-MCR bug 修复\\泰拉秘境bug修复\\1201-forge-terramitybugfix\\build\\libs\\terramitybugfix-1.20.1-forge-1.0.4.jar",
+      "sha256": "00863b1af5d8ade5b41f31b2c4fa7dc51ec86dfdccde30cc11f4b3187273d5ca",
+      "metadata": {
+        "changelog": "## 1.0.4\n\n- **Structure Container Player/Luck Loot Unpacking Fix (MCR-63)**:\n  - Fixed `CardboardBoxStorageMenu` (used by `terramity:cardboard_box` and `terramity:cardboard_box_marked` in structures such as `fire_lookout_tower` and `infested_laboratory`) never calling `RandomizableContainerBlockEntity#unpackLootTable(ServerPlayer)` when opened, which dropped player/luck context (`LootContextParams.THIS_ENTITY` / `LUCK`) and `GENERATE_LOOT` criteria triggers.\n  - Automatically unpacks bound `RandomizableContainerBlockEntity` loot tables with the opening non-spectator `ServerPlayer` upon menu creation.\n\n---\n\n## 版本 1.0.4\n\n- **结构纸箱容器玩家/幸运上下文战利品解包修复（MCR-63）**：\n  - 修复 `CardboardBoxStorageMenu`（对应 `fire_lookout_tower`、`infested_laboratory` 等结构内绑定战利品表的 `terramity:cardboard_box` 与 `cardboard_box_marked`）在玩家打开时未以 `ServerPlayer` 上下文调用 `RandomizableContainerBlockEntity#unpackLootTable(serverPlayer)` 导致丢失玩家实体、幸运加成与 `GENERATE_LOOT` 进度触发的模板缺陷。\n  - 在服务端非旁观者玩家创建菜单时自动按玩家上下文解包已绑定的结构容器战利品表。",
+        "changelogType": "markdown",
+        "displayName": "1.20.1-Forge-Terramity Bug Fixes-1.0.4",
+        "gameVersions": [
+          9990,
+          7498,
+          8326,
+          9638,
+          9639
+        ],
+        "releaseType": "release",
+        "relations": {
+          "projects": [
+            {
+              "slug": "terramity",
+              "type": "requiredDependency"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import javax.annotation.Nullable;
 import net.mcreator.terramity.TerramityMod;
 import net.mcreator.terramity.configuration.TerramityBossHealthConfigConfiguration;
 import net.minecraft.core.BlockPos;
@@ -40,6 +41,8 @@ import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -450,5 +453,37 @@ public final class TmBugfixHelpers {
             return false;
         }
         return true;
+    }
+
+    /**
+     * 为绑定方块实体的容器菜单按 ServerPlayer 上下文解包战利品表（MCR-63）：
+     * 仅对非旁观者 ServerPlayer 生效，避免后续槽位同步退化为 unpackLootTable(null)
+     * 导致丢失玩家实体上下文、幸运加成与 GENERATE_LOOT 进度触发。
+     */
+    public static void unpackBoundContainerLootTable(
+            @Nullable Inventory inv,
+            @Nullable Level level,
+            @Nullable BlockEntity boundBlockEntity,
+            boolean canFallbackToCoords,
+            int x,
+            int y,
+            int z
+    ) {
+        if (!TmBugfixConfig.getCommon(TmBugfixConfig.COMMON.hardenNetworkAndPortableInventories)) {
+            return;
+        }
+        if (inv == null || !(inv.player instanceof ServerPlayer serverPlayer) || serverPlayer.isSpectator()) {
+            return;
+        }
+        BlockEntity target = boundBlockEntity;
+        if (target == null && canFallbackToCoords && level != null && !level.isClientSide()) {
+            BlockPos pos = new BlockPos(x, y, z);
+            if (level.isLoaded(pos)) {
+                target = level.getBlockEntity(pos);
+            }
+        }
+        if (target instanceof RandomizableContainerBlockEntity rcbe && !rcbe.isRemoved()) {
+            rcbe.unpackLootTable(serverPlayer);
+        }
     }
 }

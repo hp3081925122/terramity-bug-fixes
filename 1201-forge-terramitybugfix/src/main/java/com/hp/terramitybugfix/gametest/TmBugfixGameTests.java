@@ -1184,4 +1184,100 @@ public final class TmBugfixGameTests {
         }
         return true;
     }
+
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void mcr63CardboardBoxLootUnpackWithPlayer(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos boxRel = new BlockPos(2, 2, 2);
+        BlockPos markedRel = new BlockPos(4, 2, 2);
+        BlockPos absBoxPos = helper.absolutePos(boxRel);
+        BlockPos absMarkedPos = helper.absolutePos(markedRel);
+
+        helper.setBlock(boxRel, TerramityModBlocks.CARDBOARD_BOX.get());
+        helper.setBlock(markedRel, TerramityModBlocks.CARDBOARD_BOX_MARKED.get());
+
+        if (!(level.getBlockEntity(absBoxPos) instanceof net.mcreator.terramity.block.entity.CardboardBoxBlockEntity boxBe)
+                || !(level.getBlockEntity(absMarkedPos) instanceof net.mcreator.terramity.block.entity.CardboardBoxMarkedBlockEntity markedBe)) {
+            helper.fail("Failed to create CardboardBoxBlockEntity / CardboardBoxMarkedBlockEntity");
+            return;
+        }
+
+        // 挂载结构战利品表（对应 fire_lookout_tower.nbt 与 infested_laboratory.nbt）
+        boxBe.setLootTable(new ResourceLocation("terramity", "chests/fire_lookout_tower_loot"), 12345L);
+        markedBe.setLootTable(new ResourceLocation("terramity", "chests/infested_lab_loot"), 67890L);
+
+        if (!boxBe.saveWithoutMetadata().contains("LootTable") || !boxBe.isEmpty()
+                || !markedBe.saveWithoutMetadata().contains("LootTable") || !markedBe.isEmpty()) {
+            helper.fail("Expected loot tables to remain pending before opening CardboardBoxStorageMenu");
+            return;
+        }
+
+        // 1. 旁观者模式 ServerPlayer 打开菜单不得提前解包战利品表
+        net.minecraft.server.level.ServerPlayer spectator = new net.minecraftforge.common.util.FakePlayer(
+                level,
+                new com.mojang.authlib.GameProfile(UUID.randomUUID(), "test-spectator")
+        ) {
+            @Override
+            public boolean isSpectator() {
+                return true;
+            }
+        };
+        new net.mcreator.terramity.world.inventory.CardboardBoxStorageMenu(
+                0,
+                spectator.getInventory(),
+                new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer()).writeBlockPos(absBoxPos)
+        );
+        new net.mcreator.terramity.world.inventory.CardboardBoxStorageMenu(
+                1,
+                spectator.getInventory(),
+                new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer()).writeBlockPos(absMarkedPos)
+        );
+        if (!boxBe.saveWithoutMetadata().contains("LootTable") || !boxBe.isEmpty()
+                || !markedBe.saveWithoutMetadata().contains("LootTable") || !markedBe.isEmpty()) {
+            helper.fail("Spectator ServerPlayer should NOT unpack cardboard box loot table");
+            return;
+        }
+
+        // 2. 带连接的模拟非旁观者 ServerPlayer（Forge FakePlayer）构造 CardboardBoxStorageMenu 时应立即以玩家上下文解包非空战利品
+        net.minecraft.server.level.ServerPlayer serverPlayer = new net.minecraftforge.common.util.FakePlayer(
+                level,
+                new com.mojang.authlib.GameProfile(UUID.randomUUID(), "test-looter")
+        );
+        var boxMenu = new net.mcreator.terramity.world.inventory.CardboardBoxStorageMenu(
+                2,
+                serverPlayer.getInventory(),
+                new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer()).writeBlockPos(absBoxPos)
+        );
+        var markedMenu = new net.mcreator.terramity.world.inventory.CardboardBoxStorageMenu(
+                3,
+                serverPlayer.getInventory(),
+                new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer()).writeBlockPos(absMarkedPos)
+        );
+
+        // 先于任何 getItem 调用检查 LootTable NBT 已被消耗且容器内已填入战利品，确认由构造器内玩家上下文解包完成
+        if (boxBe.saveWithoutMetadata().contains("LootTable") || boxBe.isEmpty()) {
+            helper.fail("CardboardBoxBlockEntity loot table was not unpacked in CardboardBoxStorageMenu constructor");
+            return;
+        }
+        if (markedBe.saveWithoutMetadata().contains("LootTable") || markedBe.isEmpty()) {
+            helper.fail("CardboardBoxMarkedBlockEntity loot table was not unpacked in CardboardBoxStorageMenu constructor");
+            return;
+        }
+
+        int boxNonEmptySlots = 0;
+        int markedNonEmptySlots = 0;
+        for (int i = 0; i < 18; i++) {
+            if (!boxMenu.slots.get(i).getItem().isEmpty()) {
+                boxNonEmptySlots++;
+            }
+            if (!markedMenu.slots.get(i).getItem().isEmpty()) {
+                markedNonEmptySlots++;
+            }
+        }
+        if (boxNonEmptySlots == 0 || markedNonEmptySlots == 0) {
+            helper.fail("Unpacked cardboard box menus have empty slots: box=" + boxNonEmptySlots + ", marked=" + markedNonEmptySlots);
+            return;
+        }
+        helper.succeed();
+    }
 }

@@ -35,6 +35,7 @@
     "CameraShakeClampMixin",
     "CancelOcarinaSoundsFixMixin",
     "CardPopLadderFixMixin",
+    "CardboardBoxLootUnpackMixin",
     "CardboardBoxSyncFixMixin",
     "ChaosHeartRingProcFixMixin",
     "ChaosHeartRingTeleportFixMixin",
